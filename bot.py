@@ -300,9 +300,11 @@ async def cmd_ipo(message: Message, command: CommandObject):
         return
 
     # Создаём акцию
+    global _cache_dirty
     await db.adjust_balance(uid, -IPO_COST)
     await db.create_stock(ticker, word, uid)
     await db.upsert_position(uid, ticker, FOUNDER_SHARES)
+    _cache_dirty = True  # Обновить кэш слов при следующем сообщении
 
     await message.answer(
         f"🎉 <b>IPO успешно!</b>\n\n"
