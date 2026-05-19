@@ -39,16 +39,8 @@ dp = Dispatcher()
 
 GROUP_TYPES = {ChatType.GROUP, ChatType.SUPERGROUP}
 
-
-def only_group(func):
-    """Декоратор: команда только в группах."""
-    async def wrapper(message: Message, *args, **kwargs):
-        if message.chat.type not in GROUP_TYPES:
-            await message.answer("⚠️ Эта команда работает только в групповых чатах.")
-            return
-        return await func(message, *args, **kwargs)
-    wrapper.__name__ = func.__name__
-    return wrapper
+# Фильтр для ограничения команд только группами — используется в декораторах хендлеров
+GroupOnly = F.chat.type.in_({"group", "supergroup"})
 
 
 def tokenize(text: str) -> list[str]:
@@ -139,8 +131,7 @@ async def cmd_balance(message: Message):
 # /market
 # ─────────────────────────────────────────────
 
-@dp.message(Command("market"))
-@only_group
+@dp.message(Command("market"), GroupOnly)
 async def cmd_market(message: Message):
     if not await ensure_registered(message):
         return
@@ -163,8 +154,7 @@ async def cmd_market(message: Message):
 # /price $ТИКЕР
 # ─────────────────────────────────────────────
 
-@dp.message(Command("price"))
-@only_group
+@dp.message(Command("price"), GroupOnly)
 async def cmd_price(message: Message, command: CommandObject):
     if not await ensure_registered(message):
         return
@@ -197,8 +187,7 @@ async def cmd_price(message: Message, command: CommandObject):
 # /portfolio
 # ─────────────────────────────────────────────
 
-@dp.message(Command("portfolio"))
-@only_group
+@dp.message(Command("portfolio"), GroupOnly)
 async def cmd_portfolio(message: Message):
     if not await ensure_registered(message):
         return
@@ -233,8 +222,7 @@ async def cmd_portfolio(message: Message):
 # /top
 # ─────────────────────────────────────────────
 
-@dp.message(Command("top"))
-@only_group
+@dp.message(Command("top"), GroupOnly)
 async def cmd_top(message: Message):
     if not await ensure_registered(message):
         return
@@ -262,8 +250,7 @@ async def cmd_top(message: Message):
 IPO_COST = 200
 FOUNDER_SHARES = 100
 
-@dp.message(Command("ipo"))
-@only_group
+@dp.message(Command("ipo"), GroupOnly)
 async def cmd_ipo(message: Message, command: CommandObject):
     if not await ensure_registered(message):
         return
@@ -334,8 +321,7 @@ async def cmd_ipo(message: Message, command: CommandObject):
 COMMISSION = 0.05  # 5%
 MAX_OWNERSHIP = 0.30  # 30%
 
-@dp.message(Command("buy"))
-@only_group
+@dp.message(Command("buy"), GroupOnly)
 async def cmd_buy(message: Message, command: CommandObject):
     if not await ensure_registered(message):
         return
@@ -391,8 +377,7 @@ async def cmd_buy(message: Message, command: CommandObject):
 # /sell $ТИКЕР <количество>
 # ─────────────────────────────────────────────
 
-@dp.message(Command("sell"))
-@only_group
+@dp.message(Command("sell"), GroupOnly)
 async def cmd_sell(message: Message, command: CommandObject):
     if not await ensure_registered(message):
         return
@@ -440,8 +425,7 @@ async def cmd_sell(message: Message, command: CommandObject):
 
 INSIDER_COST = 150
 
-@dp.message(Command("insider"))
-@only_group
+@dp.message(Command("insider"), GroupOnly)
 async def cmd_insider(message: Message, command: CommandObject):
     if not await ensure_registered(message):
         return
